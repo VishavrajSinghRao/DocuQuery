@@ -1,0 +1,29 @@
+# Core
+langchain
+langchain-core
+langchain-community
+
+# Google AI
+langchain-google-genai
+
+# Vector Database
+chromadb
+
+# Document Loaders
+pypdf
+unstructured
+python-docx
+markdown
+
+# Text Processing
+langchain-text-splitters
+
+# Environment Variables
+python-dotenv
+
+# API Server
+fastapi
+uvicorn[standard]
+
+# Utilities
+tqdm

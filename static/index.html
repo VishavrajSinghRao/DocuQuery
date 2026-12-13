@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Mitra - AI Assistant</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Marked.js for markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Highlight.js for code highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+    .prose-custom p { margin-bottom: 0.75rem; }
+    .prose-custom p:last-child { margin-bottom: 0; }
+    .prose-custom ul, .prose-custom ol { margin-left: 1.25rem; margin-bottom: 0.75rem; }
+    .prose-custom ul { list-style-type: disc; }
+    .prose-custom ol { list-style-type: decimal; }
+    .prose-custom li { margin-bottom: 0.25rem; }
+    .prose-custom code:not(pre code) {
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      padding: 0.15rem 0.35rem;
+      border-radius: 0.3rem;
+      font-size: 0.85em;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .prose-custom pre {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      padding: 0.85rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+    }
+    .prose-custom pre code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+    .prose-custom h1, .prose-custom h2, .prose-custom h3, .prose-custom h4 {
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+
+<body class="h-full bg-slate-950 text-slate-100 flex flex-col overflow-hidden antialiased">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="h-16 border-b border-slate-800/80 px-4 md:px-8 flex items-center justify-between bg-slate-900/60 backdrop-blur-xl shrink-0 z-20">
+    <!-- Brand / Logo -->
+    <div class="flex items-center gap-3">
+      <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+        <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-base md:text-lg tracking-tight text-white">Secure Mitra</h1>
+          <span class="text-[10px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-500/30">AI</span>
+        </div>
+        <p class="text-xs text-slate-400 hidden sm:block">Secure Meters Documentation & Knowledge Assistant</p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-3">
+      <!-- Clear Chat -->
+      <button onclick="clearChat()" class="text-xs text-slate-400 hover:text-slate-200 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition" title="Clear conversation">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        <span>Clear Chat</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CHAT CONTAINER -->
+  <main class="flex-1 flex flex-col h-full bg-slate-950 relative overflow-hidden">
+    <!-- Chat Messages Scroll Container -->
+    <div id="messagesContainer" class="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6">
+      <!-- Welcome Card -->
+      <div class="max-w-3xl mx-auto space-y-4">
+        <div class="flex items-start gap-4">
+          <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-400 flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
+            <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="flex-1 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-bold text-sm text-indigo-300 flex items-center gap-1.5">
+                <span>Secure Mitra</span>
+                <span class="text-[10px] bg-indigo-950 text-indigo-300 border border-indigo-800/50 px-2 py-0.5 rounded-full font-mono">Official AI</span>
+              </span>
+              <span class="text-[11px] text-slate-400">Just now</span>
+            </div>
+            <div class="prose-custom text-sm text-slate-200 leading-relaxed space-y-2">
+              <p>Namaste! Main hoon <strong>Secure Mitra</strong> — Secure Meters ka intelligent documentation assistant 🙏</p>
+              <p>Aap mujhse Secure Meters se related koi bhi question direct pooch sakte hain:</p>
+              <ul>
+                <li>Meters (Single Phase, Three Phase, HT/CT Meters) ki jankari</li>
+                <li>Software tools, testing procedures aur installation steps</li>
+                <li>Common errors, fault diagnosis aur troubleshooting handbooks</li>
+              </ul>
+            </div>
+
+            <!-- Quick Action Suggestion Chips -->
+            <div class="mt-5 pt-4 border-t border-slate-800/80">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>
+                Suggested Questions
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button onclick="askPrompt('Secure Meters ke kaunse meters aur tools documentation me diye gaye hain?')" class="text-left text-xs bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-indigo-500/40 p-2.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-2 group">
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-400 shrink-0"></i>
+                  <span class="truncate">Meters aur tools ki list</span>
+                </button>
+                <button onclick="askPrompt('Three-phase meter ke baare me detail batao.')" class="text-left text-xs bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-indigo-500/40 p-2.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-2 group">
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-400 shrink-0"></i>
+                  <span class="truncate">Three-phase meter details</span>
+                </button>
+                <button onclick="askPrompt('CT-operated / HT meter kahan aur kaise use hota hai?')" class="text-left text-xs bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-indigo-500/40 p-2.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-2 group">
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-400 shrink-0"></i>
+                  <span class="truncate">CT-operated / HT meter</span>
+                </button>
+                <button onclick="askPrompt('Common errors aur troubleshooting procedures kya hain?')" class="text-left text-xs bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-indigo-500/40 p-2.5 rounded-xl text-slate-300 hover:text-white transition flex items-center gap-2 group">
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-400 shrink-0"></i>
+                  <span class="truncate">Common troubleshooting steps</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Bar Area -->
+    <div class="p-4 md:p-6 bg-slate-950/80 border-t border-slate-800/80 backdrop-blur-md">
+      <div class="max-w-3xl mx-auto">
+        <form id="chatForm" onsubmit="handleSubmit(event)" class="relative flex items-end gap-2 bg-slate-900 border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition-all">
+          <textarea
+            id="questionInput"
+            rows="1"
+            placeholder="Secure Meters ke bare me koi bhi question puchein..."
+            class="w-full bg-transparent text-slate-100 placeholder-slate-400 text-sm px-3 py-2 resize-none focus:outline-none max-h-36 overflow-y-auto"
+            onkeydown="handleKeyDown(event)"
+            oninput="autoResizeTextarea(this)"
+            required
+          ></textarea>
+          
+          <button
+            type="submit"
+            id="sendBtn"
+            class="h-10 w-10 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-400 text-white rounded-xl flex items-center justify-center shrink-0 shadow-md shadow-indigo-600/30 transition-all cursor-pointer disabled:cursor-not-allowed"
+          >
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2 px-2">
+          <span>Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px]">Enter</kbd> to send, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px]">Shift + Enter</kbd> for new line</span>
+          <span id="charCount">0 characters</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    lucide.createIcons();
+
+    const messagesContainer = document.getElementById('messagesContainer');
+    const questionInput = document.getElementById('questionInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const charCount = document.getElementById('charCount');
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+      charCount.textContent = `${el.value.length} characters`;
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('chatForm').requestSubmit();
+      }
+    }
+
+    function askPrompt(question) {
+      questionInput.value = question;
+      autoResizeTextarea(questionInput);
+      document.getElementById('chatForm').requestSubmit();
+    }
+
+    function clearChat() {
+      messagesContainer.innerHTML = `
+        <div class="max-w-3xl mx-auto">
+          <div class="flex items-start gap-4">
+            <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-400 flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
+              <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+            </div>
+            <div class="flex-1 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-5 shadow-xl">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm text-indigo-300">Secure Mitra</span>
+                <span class="text-[11px] text-slate-400">Just now</span>
+              </div>
+              <div class="prose-custom text-sm text-slate-200 leading-relaxed">
+                <p>Chat cleared! Secure Meters ke documents se related koi bhi question puchein.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function scrollToBottom() {
+      messagesContainer.scrollTo({
+        top: messagesContainer.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+
+    function escapeHtml(unsafe) {
+      return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      const question = questionInput.value.trim();
+      if (!question) return;
+
+      addUserMessage(question);
+      questionInput.value = '';
+      autoResizeTextarea(questionInput);
+      scrollToBottom();
+
+      const loadingId = 'loading-' + Date.now();
+      addLoadingMessage(loadingId);
+      scrollToBottom();
+
+      sendBtn.disabled = true;
+
+      try {
+        const response = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.detail || `Server responded with ${response.status}`);
+        }
+
+        const data = await response.json();
+        removeMessage(loadingId);
+        addAssistantMessage(data);
+      } catch (err) {
+        removeMessage(loadingId);
+        addErrorMessage(err.message || 'An error occurred while answering your question.');
+      } finally {
+        sendBtn.disabled = false;
+        scrollToBottom();
+      }
+    }
+
+    function addUserMessage(question) {
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-4 max-w-3xl mx-auto flex-row-reverse';
+      div.innerHTML = `
+        <div class="h-9 w-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+          <i data-lucide="user" class="w-5 h-5 text-slate-300"></i>
+        </div>
+        <div class="flex-1 bg-indigo-600/90 text-white rounded-2xl p-4 shadow-sm max-w-xl ml-auto border border-indigo-500/30">
+          <div class="text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(question)}</div>
+        </div>
+      `;
+      messagesContainer.appendChild(div);
+      lucide.createIcons();
+    }
+
+    function addLoadingMessage(id) {
+      const div = document.createElement('div');
+      div.id = id;
+      div.className = 'flex items-start gap-4 max-w-3xl mx-auto';
+      div.innerHTML = `
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-400 flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
+          <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="flex-1 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-4 shadow-sm max-w-xl">
+          <div class="flex items-center gap-2 text-indigo-300 text-sm">
+            <svg class="animate-spin h-4 w-4 text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Secure Mitra is searching documentation...</span>
+          </div>
+        </div>
+      `;
+      messagesContainer.appendChild(div);
+      lucide.createIcons();
+    }
+
+    function removeMessage(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    function addAssistantMessage(data) {
+      const parsedHtml = marked.parse(data.answer || '');
+      const uniqueId = 'sources-' + Date.now();
+
+      let sourcesHtml = '';
+      if (data.sources && data.sources.length > 0) {
+        const sourceCards = data.sources.map((s) => `
+          <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3 text-xs space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span class="flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span class="text-slate-300 font-semibold">${escapeHtml(s.source_file || 'Documentation')}</span>
+              </span>
+            </div>
+            <p class="text-slate-400 leading-relaxed font-sans text-xs italic bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/50">
+              "${escapeHtml(s.content)}"
+            </p>
+          </div>
+        `).join('');
+
+        sourcesHtml = `
+          <div class="mt-4 pt-3 border-t border-slate-800/80">
+            <button onclick="toggleSources('${uniqueId}')" class="flex items-center gap-2 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <span>Sources & Citations (${data.chunks_used} chunks retrieved)</span>
+              <i id="icon-${uniqueId}" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
+            <div id="${uniqueId}" class="hidden mt-3 space-y-2">
+              ${sourceCards}
+            </div>
+          </div>
+        `;
+      }
+
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-4 max-w-3xl mx-auto';
+      div.innerHTML = `
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-400 flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/20">
+          <i data-lucide="bot" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="flex-1 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-bold text-sm text-indigo-300 flex items-center gap-1.5">
+              <span>Secure Mitra</span>
+            </span>
+            <span class="text-[11px] text-slate-400">Just now</span>
+          </div>
+          <div class="prose-custom text-sm text-slate-200 leading-relaxed">
+            ${parsedHtml}
+          </div>
+          ${sourcesHtml}
+        </div>
+      `;
+      messagesContainer.appendChild(div);
+      lucide.createIcons();
+      document.querySelectorAll('pre code').forEach((el) => {
+        hljs.highlightElement(el);
+      });
+    }
+
+    function toggleSources(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById('icon-' + id);
+      if (el) {
+        const isHidden = el.classList.contains('hidden');
+        if (isHidden) {
+          el.classList.remove('hidden');
+          if (icon) icon.style.transform = 'rotate(180deg)';
+        } else {
+          el.classList.add('hidden');
+          if (icon) icon.style.transform = 'rotate(0deg)';
+        }
+      }
+    }
+
+    function addErrorMessage(errText) {
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-4 max-w-3xl mx-auto';
+      div.innerHTML = `
+        <div class="h-10 w-10 rounded-xl bg-red-600 flex items-center justify-center shrink-0 shadow-md shadow-red-600/20">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="flex-1 bg-red-950/40 border border-red-800/60 rounded-2xl p-4 shadow-sm text-red-200 text-sm">
+          <p class="font-semibold text-red-400 mb-1">Response generate nahi ho saka</p>
+          <p class="text-xs text-red-300/90">${escapeHtml(errText)}</p>
+        </div>
+      `;
+      messagesContainer.appendChild(div);
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
